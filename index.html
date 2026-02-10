@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>ZOIRSHOP</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial, sans-serif;
+  color:white;
+  text-align:center;
+  overflow-x:hidden;
+
+  background:linear-gradient(270deg,#020024,#090979,#00d4ff);
+  background-size:600% 600%;
+  animation:bgMove 15s ease infinite;
+}
+
+@keyframes bgMove{
+  0%{background-position:0% 50%}
+  50%{background-position:100% 50%}
+  100%{background-position:0% 50%}
+}
+
+/* логотип */
+h1{
+  margin:20px 0;
+  font-size:44px;
+  letter-spacing:5px;
+  animation:float 3s ease-in-out infinite;
+  text-shadow:0 0 15px #00aaff;
+}
+@keyframes float{
+  0%{transform:translateY(0)}
+  50%{transform:translateY(-6px)}
+  100%{transform:translateY(0)}
+}
+
+/* поиск */
+#search{
+  width:280px;
+  padding:12px;
+  border-radius:12px;
+  border:none;
+  font-size:16px;
+  outline:none;
+  margin-bottom:20px;
+}
+
+.products{
+  display:flex;
+  flex-wrap:wrap;
+  justify-content:center;
+}
+
+.card{
+  position:relative;
+  background:rgba(255,255,255,0.08);
+  backdrop-filter:blur(10px);
+  width:260px;
+  margin:15px;
+  border-radius:20px;
+  padding:15px;
+  transition:0.35s;
+  box-shadow:0 15px 30px rgba(0,0,0,0.8);
+}
+
+.card::before{
+  content:"";
+  position:absolute;
+  inset:-4px;
+  border-radius:22px;
+  background:linear-gradient(45deg,#00aaff,#0072ff);
+  opacity:0;
+  filter:blur(18px);
+  transition:0.35s;
+  z-index:-1;
+}
+
+.card:active{
+  transform:scale(1.07);
+}
+.card:active::before{
+  opacity:1;
+}
+
+.card:hover{
+  transform:translateY(-6px) scale(1.03);
+}
+
+.card img{
+  width:100%;
+  height:150px;
+  object-fit:cover;
+  border-radius:12px;
+}
+
+/* размеры */
+.sizes{
+  display:flex;
+  justify-content:center;
+  gap:8px;
+  margin-top:10px;
+}
+.size{
+  width:32px;
+  height:32px;
+  border-radius:50%;
+  background:#222;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  cursor:pointer;
+}
+.size.active{
+  background:#0072ff;
+}
+
+/* количество */
+.qty{
+  display:flex;
+  justify-content:center;
+  gap:15px;
+  margin-top:10px;
+}
+.qty button{
+  width:34px;
+  height:34px;
+  border:none;
+  border-radius:50%;
+  background:#0072ff;
+  color:white;
+  font-size:18px;
+}
+
+.footer{
+  margin:30px;
+  font-size:22px;
+}
+
+.buy{
+  padding:14px 35px;
+  border:none;
+  border-radius:14px;
+  font-size:18px;
+  background:#0072ff;
+  color:white;
+  cursor:pointer;
+}
+
+/* контакты */
+.contacts a{
+  display:block;
+  margin:10px auto;
+  width:200px;
+  padding:10px;
+  border-radius:10px;
+  color:white;
+  text-decoration:none;
+}
+.insta{background:#E1306C;}
+.whatsapp{background:#25D366;}
+
+/* модалка */
+.modal{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.85);
+  display:none;
+  justify-content:center;
+  align-items:center;
+}
+.box{
+  background:#111;
+  padding:25px;
+  border-radius:15px;
+  width:280px;
+}
+
+/* карты */
+.cards{
+  display:flex;
+  gap:10px;
+  justify-content:center;
+  margin:15px 0;
+}
+.cardpay{
+  padding:10px 15px;
+  background:#222;
+  border-radius:10px;
+  cursor:pointer;
+}
+.cardpay.active{
+  background:#0072ff;
+}
+
+/* куплено */
+#success{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.9);
+  display:none;
+  justify-content:center;
+  align-items:center;
+  font-size:40px;
+}
+</style>
+</head>
+
+<body>
+
+<h1>ZOIRSHOP</h1>
+
+<input id="search" placeholder="Поиск..." oninput="search(this.value)">
+
+<div class="products" id="products"></div>
+
+<div class="footer">
+  <div id="total">Итого: 0 сомони</div>
+  <button class="buy" onclick="openPay()">Купить</button>
+
+  <div class="contacts">
+    <a class="insta" href="https://instagram.com/rslv_z" target="_blank">
+      Instagram
+    </a>
+    <a class="whatsapp"
+       href="https://wa.me/992915120069?text=Я%20хочу%20заказать"
+       target="_blank">
+      WhatsApp
+    </a>
+  </div>
+</div>
+
+<!-- оплата -->
+<div class="modal" id="pay">
+  <div class="box">
+    <h3>Выберите карту</h3>
+    <div class="cards">
+      <div class="cardpay" onclick="selCard(this)">Dcity</div>
+      <div class="cardpay" onclick="selCard(this)">Alif</div>
+      <div class="cardpay" onclick="selCard(this)">Humo</div>
+      <div class="cardpay" onclick="selCard(this)">Eskhata</div>
+    </div>
+
+    <input id="cardnum" placeholder="9-значный номер" maxlength="9"><br><br>
+    <button onclick="finish()">Оплатить</button>
+  </div>
+</div>
+
+<div id="success">✔ КУПЛЕНО</div>
+
+<script>
+const items=[
+ {name:"Футболка",price:80,img:"futbolka.jpg"},
+ {name:"Кроссовки",price:300,img:"krossovki.jpg"},
+ {name:"Кепка",price:60,img:"kepka.jpg"},
+ {name:"Джинсы",price:220,img:"jeans.jpg"}
+];
+
+let cart={};
+
+function render(list){
+ let html="";
+ list.forEach((p,i)=>{
+  html+=`
+  <div class="card">
+   <img src="${p.img}">
+   <h3>${p.name}</h3>
+   <p>${p.price} сомони</p>
+
+   <div class="sizes">
+    <div class="size" onclick="selSize(this)">S</div>
+    <div class="size" onclick="selSize(this)">M</div>
+    <div class="size" onclick="selSize(this)">L</div>
+    <div class="size" onclick="selSize(this)">XL</div>
+   </div>
+
+   <div class="qty">
+    <button onclick="add(${i},-1)">−</button>
+    <span id="q${i}">0</span>
+    <button onclick="add(${i},1)">+</button>
+   </div>
+  </div>`;
+ });
+ products.innerHTML=html;
+}
+render(items);
+
+function selSize(el){
+ el.parentElement.querySelectorAll(".size")
+   .forEach(s=>s.classList.remove("active"));
+ el.classList.add("active");
+}
+
+function add(i,v){
+ cart[i]=(cart[i]||0)+v;
+ if(cart[i]<0) cart[i]=0;
+ document.getElementById("q"+i).innerText=cart[i];
+ calc();
+}
+
+function calc(){
+ let t=0;
+ for(let i in cart) t+=cart[i]*items[i].price;
+ total.innerText="Итого: "+t+" сомони";
+}
+
+function openPay(){ pay.style.display="flex"; }
+
+function selCard(el){
+ document.querySelectorAll(".cardpay")
+   .forEach(c=>c.classList.remove("active"));
+ el.classList.add("active");
+}
+
+function finish(){
+ if(cardnum.value.length!=9){
+   alert("Введите 9 цифр");
+   return;
+ }
+ pay.style.display="none";
+ success.style.display="flex";
+}
+
+function search(v){
+ v=v.toLowerCase();
+ render(items.filter(p=>p.name.toLowerCase().includes(v)));
+}
+</script>
+
+</body>
+</html>
